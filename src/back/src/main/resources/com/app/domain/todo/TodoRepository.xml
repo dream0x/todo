@@ -3,24 +3,34 @@
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.app.domain.todo.TodoRepository">
 
-  <resultMap id="todoResultMap" type="com.app.domain.todo.Todo">
-    <id property="id" column="id"/>
-    <result property="title" column="title"/>
-    <result property="completed" column="completed"/>
-    <result property="version" column="version"/>
-    <result property="createdAt" column="created_at"/>
-    <result property="updatedAt" column="updated_at"/>
-  </resultMap>
-
-  <select id="findAll" resultMap="todoResultMap">
-    SELECT id, title, completed, version, created_at, updated_at
+  <select id="findAll" resultType="com.app.domain.todo.TodoEntity">
+    SELECT id, name, description, completed, version, created_at, updated_at
     FROM todos
     ORDER BY created_at, id
   </select>
 
-  <select id="findById" resultMap="todoResultMap">
-    SELECT id, title, completed, version, created_at, updated_at
+  <select id="findById" resultType="com.app.domain.todo.TodoEntity">
+    SELECT id, name, description, completed, version, created_at, updated_at
     FROM todos
     WHERE id = #{id}
   </select>
+
+  <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO todos (name, description, completed)
+    VALUES (#{name}, #{description}, #{completed})
+  </insert>
+
+  <update id="update">
+    UPDATE todos
+    SET name = #{name},
+        description = #{description},
+        completed = #{completed},
+        version = version + 1,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id} AND version = #{version}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM todos WHERE id = #{id}
+  </delete>
 </mapper>
