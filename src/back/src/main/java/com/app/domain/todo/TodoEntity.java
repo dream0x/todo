@@ -1,5 +1,6 @@
 package com.app.domain.todo;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,7 @@ public class TodoEntity {
   private String name;
   private String description;
   private boolean completed;
+  private LocalDate dueDate;
   private int version;
   private List<TagEntity> tags = new ArrayList<>();
   private LocalDateTime createdAt;
@@ -28,6 +30,7 @@ public class TodoEntity {
     this.name = request.name();
     this.description = request.description();
     this.completed = false;
+    this.dueDate = request.dueDate();
   }
 
   public TodoEntity(TodoEntity todo, UpdateTodoRequest request) {
@@ -35,6 +38,7 @@ public class TodoEntity {
     this.name = request.name();
     this.description = request.description();
     this.completed = request.completed();
+    this.dueDate = request.dueDate();
     this.version = request.version();
   }
 }

@@ -1,5 +1,6 @@
 package com.app.domain.todo.dto;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,5 +13,6 @@ public record UpdateTodoRequest(
     @NotNull @Size(max = 255) String description,
     @NotNull Boolean completed,
     @NotNull Integer version,
+    LocalDate dueDate,
     @NotNull List<@NotNull UUID> tagIds) {
 }
