@@ -26,7 +26,11 @@ export default function ResourceFormDialog(props: {
 			<Dialog.FocusScope loop trapped focusOnIdle={true}>
 				<Dialog.Portal>
 					{isTop && <Dialog.Overlay background="background" opacity="0.5" />}
-					<Dialog.Content width={isMobile ? "75%" : undefined}>
+					<Dialog.Content
+						width={isMobile ? "75%" : "50%"}
+						minWidth={100}
+						maxWidth={400}
+					>
 						{props.contents}
 					</Dialog.Content>
 					<Dialog.Close />
