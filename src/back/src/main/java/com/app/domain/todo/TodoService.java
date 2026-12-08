@@ -42,7 +42,7 @@ public class TodoService {
     if (todoRepository.update(updateTodo) == 0) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "別のリクエストによってTodoが変更されました。");
     }
-    return TodoResponse.from(updateTodo);
+    return findById(updateTodo.getId());
   }
 
   public void delete(UUID id) {

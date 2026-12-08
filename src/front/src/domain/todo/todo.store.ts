@@ -1,58 +1,58 @@
-import { randomUUID } from "expo-crypto";
+import axios from "axios";
 import { create } from "zustand";
-import type { TodoState } from "@/domain/todo/todo.types";
+import type {
+	Todo,
+	TodoState,
+	UpdateTodoRequest,
+} from "@/domain/todo/todo.types";
 
-export const useTodoStore = create<TodoState>()((set) => ({
-	todos: [
-		{
-			id: "1",
-			name: "勉強する",
-			description: "Springの学習",
-			completed: false,
+const client = axios.create({
+	baseURL: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost/api",
+});
+
+const findTodo = (todos: Todo[], id: string) => {
+	const todo = todos.find((t) => t.id === id);
+	if (!todo) {
+		throw new Error(`Todoが見つかりません: ${id}`);
+	}
+	return todo;
+};
+
+const replaceTodo = (todos: Todo[], updated: Todo) =>
+	todos.map((t) => (t.id === updated.id ? updated : t));
+
+export const useTodoStore = create<TodoState>()((set, get) => {
+	return {
+		todos: [],
+
+		fetchTodos: async () => {
+			const { data } = await client.get<Todo[]>("/todos");
+			set({ todos: data });
 		},
-		{
-			id: "2",
-			name: "運動する",
-			description: "筋トレする",
-			completed: false,
+
+		createTodo: async (input) => {
+			const { data } = await client.post<Todo>("/todos", input);
+			set((state) => ({ todos: [...state.todos, data] }));
 		},
-		{
-			id: "3",
-			name: "掃除する",
-			description: "部屋の掃除",
-			completed: true,
+
+		updateTodo: async (id: string, body: UpdateTodoRequest) => {
+			const { data } = await client.patch(`/todos/${id}`, body);
+			set((state) => ({ todos: replaceTodo(state.todos, data) }));
 		},
-	],
 
-	createTodo: ({ name, description }) =>
-		set((state) => ({
-			todos: [
-				...state.todos,
-				{
-					id: randomUUID(),
-					name: name,
-					description,
-					completed: false,
-				},
-			],
-		})),
+		toggleTodo: async (id) => {
+			const todo = findTodo(get().todos, id);
+			await get().updateTodo(id, {
+				name: todo.name,
+				description: todo.description,
+				completed: !todo.completed,
+				version: todo.version,
+			});
+		},
 
-	updateTodo: (id, { name, description }) =>
-		set((state) => ({
-			todos: state.todos.map((t) =>
-				t.id === id ? { ...t, name: name, description } : t,
-			),
-		})),
-
-	toggleTodo: (id) =>
-		set((state) => ({
-			todos: state.todos.map((t) =>
-				t.id === id ? { ...t, completed: !t.completed } : t,
-			),
-		})),
-
-	deleteTodo: (id) =>
-		set((state) => ({
-			todos: state.todos.filter((t) => t.id !== id),
-		})),
-}));
+		deleteTodo: async (id) => {
+			await client.delete(`/todos/${id}`);
+			set((state) => ({ todos: state.todos.filter((t) => t.id !== id) }));
+		},
+	};
+});

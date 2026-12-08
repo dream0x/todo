@@ -32,8 +32,8 @@ export default function CreateTodoForm() {
 		defaultValues: { name: "", description: "" },
 	});
 
-	const onSubmit = (values: FormValues) => {
-		create(values);
+	const onSubmit = async (values: FormValues) => {
+		await create(values);
 		reset(values);
 	};
 

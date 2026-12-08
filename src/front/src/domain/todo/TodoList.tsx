@@ -1,4 +1,5 @@
 import { Circle, CircleChevronDown } from "lucide-react-native";
+import { useEffect } from "react";
 import { Button, Text, XStack, YStack } from "tamagui";
 import CreateResource from "@/domain/common/resource/CreateResource";
 import ResourceItem from "../common/resource/ResourceItem";
@@ -8,9 +9,15 @@ import type { Todo } from "./todo.types";
 import UpdateTodoForm from "./UpdateTodoForm";
 
 export default function TodoList() {
-	const { todos, deleteTodo, toggleTodo } = useTodoStore((state) => state);
+	const { todos, fetchTodos, deleteTodo, toggleTodo } = useTodoStore(
+		(state) => state,
+	);
 	const incompleteTodos = todos.filter((todo) => !todo.completed);
 	const completedTodos = todos.filter((todo) => todo.completed);
+
+	useEffect(() => {
+		fetchTodos();
+	}, [fetchTodos]);
 
 	return (
 		<YStack gap="$10">

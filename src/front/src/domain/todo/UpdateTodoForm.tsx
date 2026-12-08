@@ -23,8 +23,12 @@ type FormValues = z.infer<typeof formSchema>;
 export default function UpdateTodoForm(props: { resource: Todo }) {
 	const update = useTodoStore((state) => state.updateTodo);
 
-	const onSubmit = (values: FormValues) => {
-		update(props.resource.id, values);
+	const onSubmit = async (values: FormValues) => {
+		await update(props.resource.id, {
+			...values,
+			completed: props.resource.completed,
+			version: props.resource.version,
+		});
 		reset(values);
 	};
 
