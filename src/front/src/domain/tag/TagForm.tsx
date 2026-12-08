@@ -36,10 +36,10 @@ export default function TagForm(props: TagFormProps) {
 	const onSubmit = async (values: TagFormValues) => {
 		try {
 			if (props.type === "create") {
-				await createTag(values.name);
+				await createTag({ name: values.name });
 				reset({ name: "" });
 			} else {
-				await updateTag(props.tag.id, values.name);
+				await updateTag(props.tag.id, { name: values.name });
 			}
 		} catch (error) {
 			setError("name", {

@@ -1,7 +1,13 @@
 import type { components } from "@/domain/common/openapi-types";
+import type { Tag } from "@/domain/tag/tag.types";
 
 // 生成型のフィールドはすべてoptionalなので、ストアでは必須扱いにする
-export type Todo = Required<components["schemas"]["TodoResponse"]>;
+export type Todo = Omit<
+	Required<components["schemas"]["TodoResponse"]>,
+	"tags"
+> & {
+	tags: Tag[];
+};
 export type CreateTodoRequest = components["schemas"]["CreateTodoRequest"];
 export type UpdateTodoRequest = components["schemas"]["UpdateTodoRequest"];
 

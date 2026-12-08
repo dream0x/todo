@@ -1,12 +1,16 @@
 import { create } from "zustand";
 import { apiClient as client } from "@/domain/common/api.client";
-import type { Tag } from "@/domain/tag/tag.types";
+import type {
+	CreateTagRequest,
+	Tag,
+	UpdateTagRequest,
+} from "@/domain/tag/tag.types";
 
 type TagState = {
 	tags: Tag[];
 	fetchTags: () => Promise<void>;
-	createTag: (name: string) => Promise<void>;
-	updateTag: (id: string, name: string) => Promise<void>;
+	createTag: (input: CreateTagRequest) => Promise<void>;
+	updateTag: (id: string, input: UpdateTagRequest) => Promise<void>;
 	deleteTag: (id: string) => Promise<void>;
 };
 
@@ -18,13 +22,13 @@ export const useTagStore = create<TagState>()((set) => ({
 		set({ tags: data });
 	},
 
-	createTag: async (name) => {
-		const { data } = await client.post<Tag>("/tags", { name });
+	createTag: async (input) => {
+		const { data } = await client.post<Tag>("/tags", input);
 		set((state) => ({ tags: [...state.tags, data] }));
 	},
 
-	updateTag: async (id, name) => {
-		const { data } = await client.patch<Tag>(`/tags/${id}`, { name });
+	updateTag: async (id, input) => {
+		const { data } = await client.patch<Tag>(`/tags/${id}`, input);
 		set((state) => ({
 			tags: state.tags.map((tag) => (tag.id === id ? data : tag)),
 		}));
