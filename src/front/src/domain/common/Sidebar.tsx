@@ -1,5 +1,6 @@
 import { Pressable } from "react-native";
 import { Text, YStack } from "tamagui";
+import SidebarTagSection from "@/domain/tag/SidebarTagSection";
 import { useSidebarStore } from "./sidebar.store";
 
 const ITEMS = ["インボックス", "今日", "近日", "期限切れ"];
@@ -34,6 +35,7 @@ export default function Sidebar() {
 				<YStack flex={1} backgroundColor="$shadowColor" opacity={0.3} />
 			</Pressable>
 			<YStack
+				position="relative"
 				width={260}
 				maxWidth="80%"
 				height="100%"
@@ -49,6 +51,7 @@ export default function Sidebar() {
 						<Text fontSize="$5">{title}</Text>
 					</Pressable>
 				))}
+				<SidebarTagSection />
 			</YStack>
 		</YStack>
 	);

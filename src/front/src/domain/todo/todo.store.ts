@@ -1,14 +1,10 @@
-import axios from "axios";
 import { create } from "zustand";
+import { apiClient as client } from "@/domain/common/api.client";
 import type {
 	Todo,
 	TodoState,
 	UpdateTodoRequest,
 } from "@/domain/todo/todo.types";
-
-const client = axios.create({
-	baseURL: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost/api",
-});
 
 const findTodo = (todos: Todo[], id: string) => {
 	const todo = todos.find((t) => t.id === id);
