@@ -1,9 +1,12 @@
 import { Tabs } from "expo-router";
 import { Inbox, Settings } from "lucide-react-native";
 import { useTheme } from "tamagui";
+import SidebarToggleButton from "@/domain/common/SidebarToggleButton";
+import { useSidebarStore } from "@/domain/common/sidebar.store";
 
 export default function TabLayout() {
 	const theme = useTheme();
+	const inboxTitle = useSidebarStore((state) => state.headerTitle);
 
 	return (
 		<Tabs
@@ -17,12 +20,13 @@ export default function TabLayout() {
 			<Tabs.Screen
 				name="index"
 				options={{
-					title: "インボックス",
+					title: inboxTitle,
+					headerLeft: () => <SidebarToggleButton color={theme.color?.val} />,
 					tabBarIcon: ({ color, size }) => <Inbox color={color} size={size} />,
 				}}
 			/>
 			<Tabs.Screen
-				name="about"
+				name="setting"
 				options={{
 					title: "設定",
 					tabBarIcon: ({ color, size }) => (

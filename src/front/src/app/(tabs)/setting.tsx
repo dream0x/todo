@@ -3,7 +3,7 @@ import { Text, YStack } from "tamagui";
 export default function About() {
 	return (
 		<YStack>
-			<Text>about</Text>
+			<Text>設定ページ</Text>
 		</YStack>
 	);
 }
