@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import FormDateField from "@/domain/common/FormDateField";
 import FormInputField from "@/domain/common/FormInputField";
 import FormTagSelectField from "@/domain/tag/FormTagSelectField";
 import { useTodoStore } from "@/domain/todo/todo.store";
@@ -17,6 +18,7 @@ const formSchema = z.object({
 		.string()
 		.trim()
 		.max(200, "説明は200文字以内で入力してください"),
+	dueDate: z.string(),
 	tagIds: z.array(z.string()),
 });
 
@@ -28,6 +30,7 @@ export default function UpdateTodoForm(props: { resource: Todo }) {
 	const onSubmit = async (values: FormValues) => {
 		await update(props.resource.id, {
 			...values,
+			dueDate: values.dueDate || undefined,
 			completed: props.resource.completed,
 			version: props.resource.version,
 		});
@@ -44,6 +47,7 @@ export default function UpdateTodoForm(props: { resource: Todo }) {
 		defaultValues: {
 			name: props.resource.name,
 			description: props.resource.description,
+			dueDate: props.resource.dueDate ?? "",
 			tagIds: props.resource.tags.map((tag) => tag.id),
 		},
 	});
@@ -70,6 +74,8 @@ export default function UpdateTodoForm(props: { resource: Todo }) {
 				placeholder="説明を入力"
 				error={errors.description?.message}
 			/>
+
+			<FormDateField control={control} name="dueDate" label="期限日" />
 
 			<FormTagSelectField control={control} />
 		</FormLayout>

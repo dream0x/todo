@@ -75,6 +75,8 @@ export interface components {
 		CreateTodoRequest: {
 			name: string;
 			description: string;
+			/** Format: date */
+			dueDate?: string;
 			tagIds: string[];
 		};
 		TagResponse: {
@@ -92,6 +94,8 @@ export interface components {
 			name?: string;
 			description?: string;
 			completed?: boolean;
+			/** Format: date */
+			dueDate?: string;
 			/** Format: int32 */
 			version?: number;
 			tags?: components["schemas"]["TagResponse"][];
@@ -109,6 +113,8 @@ export interface components {
 			completed: boolean;
 			/** Format: int32 */
 			version: number;
+			/** Format: date */
+			dueDate?: string;
 			tagIds: string[];
 		};
 		UpdateTagRequest: {

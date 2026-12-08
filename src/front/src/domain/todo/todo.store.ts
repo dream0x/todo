@@ -43,6 +43,7 @@ export const useTodoStore = create<TodoState>()((set, get) => {
 				description: todo.description,
 				completed: !todo.completed,
 				version: todo.version,
+				dueDate: todo.dueDate ?? undefined,
 				tagIds: todo.tags.map((tag) => tag.id),
 			});
 		},
