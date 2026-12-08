@@ -1,8 +1,10 @@
 package com.app.domain.todo.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
+import com.app.domain.tag.dto.TagResponse;
 import com.app.domain.todo.TodoEntity;
 
 public record TodoResponse(
@@ -11,6 +13,7 @@ public record TodoResponse(
     String description,
     boolean completed,
     int version,
+    List<TagResponse> tags,
     LocalDateTime createdAt,
     LocalDateTime updatedAt) {
 
@@ -21,6 +24,7 @@ public record TodoResponse(
         todo.getDescription(),
         todo.isCompleted(),
         todo.getVersion(),
+        todo.getTags().stream().map(TagResponse::from).toList(),
         todo.getCreatedAt(),
         todo.getUpdatedAt());
   }

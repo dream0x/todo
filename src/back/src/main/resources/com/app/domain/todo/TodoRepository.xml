@@ -3,16 +3,34 @@
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.app.domain.todo.TodoRepository">
 
-  <select id="findAll" resultType="com.app.domain.todo.TodoEntity">
-    SELECT id, name, description, completed, version, created_at, updated_at
-    FROM todos
-    ORDER BY created_at, id
+  <resultMap id="todoResultMap" type="com.app.domain.todo.TodoEntity" autoMapping="true">
+    <id property="id" column="id" />
+    <collection property="tags" ofType="com.app.domain.tag.TagEntity" columnPrefix="tag_">
+      <id property="id" column="id" />
+      <result property="name" column="name" />
+      <result property="createdAt" column="created_at" />
+      <result property="updatedAt" column="updated_at" />
+    </collection>
+  </resultMap>
+
+  <sql id="selectTodoWithTags">
+    SELECT t.id, t.name, t.description, t.completed, t.version, t.created_at, t.updated_at,
+           g.id AS tag_id, g.name AS tag_name,
+           g.created_at AS tag_created_at, g.updated_at AS tag_updated_at
+    FROM todos t
+    LEFT JOIN todo_tags tt ON tt.todo_id = t.id
+    LEFT JOIN tags g ON g.id = tt.tag_id
+  </sql>
+
+  <select id="findAll" resultMap="todoResultMap">
+    <include refid="selectTodoWithTags" />
+    ORDER BY t.created_at, t.id, g.created_at, g.id
   </select>
 
-  <select id="findById" resultType="com.app.domain.todo.TodoEntity">
-    SELECT id, name, description, completed, version, created_at, updated_at
-    FROM todos
-    WHERE id = #{id}
+  <select id="findById" resultMap="todoResultMap">
+    <include refid="selectTodoWithTags" />
+    WHERE t.id = #{id}
+    ORDER BY g.created_at, g.id
   </select>
 
   <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
@@ -29,6 +47,18 @@
         updated_at = CURRENT_TIMESTAMP
     WHERE id = #{id} AND version = #{version}
   </update>
+
+  <delete id="deleteTagsByTodoId">
+    DELETE FROM todo_tags WHERE todo_id = #{todoId}
+  </delete>
+
+  <insert id="addTags">
+    INSERT INTO todo_tags (todo_id, tag_id)
+    VALUES
+    <foreach collection="tagIds" item="tagId" separator=",">
+      (#{todoId}, #{tagId})
+    </foreach>
+  </insert>
 
   <delete id="deleteById">
     DELETE FROM todos WHERE id = #{id}

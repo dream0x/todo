@@ -1,8 +1,11 @@
 package com.app.domain.todo;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+import com.app.domain.tag.TagEntity;
 import com.app.domain.todo.dto.CreateTodoRequest;
 import com.app.domain.todo.dto.UpdateTodoRequest;
 
@@ -17,6 +20,7 @@ public class TodoEntity {
   private String description;
   private boolean completed;
   private int version;
+  private List<TagEntity> tags = new ArrayList<>();
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
 
