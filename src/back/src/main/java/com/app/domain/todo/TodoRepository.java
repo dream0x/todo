@@ -9,9 +9,9 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface TodoRepository {
-  List<TodoEntity> findAll();
+  List<TodoEntity> findAll(@Param("userId") UUID userId);
 
-  Optional<TodoEntity> findById(UUID id);
+  Optional<TodoEntity> findById(@Param("id") UUID id, @Param("userId") UUID userId);
 
   int create(TodoEntity todo);
 
@@ -21,5 +21,5 @@ public interface TodoRepository {
 
   int addTags(@Param("todoId") UUID todoId, @Param("tagIds") List<UUID> tagIds);
 
-  int deleteById(UUID id);
+  int deleteById(@Param("id") UUID id, @Param("userId") UUID userId);
 }

@@ -4,36 +4,37 @@
 <mapper namespace="com.app.domain.tag.TagRepository">
 
   <select id="findAll" resultType="com.app.domain.tag.TagEntity">
-    SELECT id, name, created_at, updated_at
+    SELECT id, user_id, name, created_at, updated_at
     FROM tags
+    WHERE user_id = #{userId}
     ORDER BY created_at, id
   </select>
 
   <select id="findById" resultType="com.app.domain.tag.TagEntity">
-    SELECT id, name, created_at, updated_at
+    SELECT id, user_id, name, created_at, updated_at
     FROM tags
-    WHERE id = #{id}
+    WHERE id = #{id} AND user_id = #{userId}
   </select>
 
   <select id="findByName" resultType="com.app.domain.tag.TagEntity">
-    SELECT id, name, created_at, updated_at
+    SELECT id, user_id, name, created_at, updated_at
     FROM tags
-    WHERE name = #{name}
+    WHERE name = #{name} AND user_id = #{userId}
   </select>
 
   <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-    INSERT INTO tags (name)
-    VALUES (#{name})
+    INSERT INTO tags (user_id, name)
+    VALUES (#{userId}, #{name})
   </insert>
 
   <update id="update">
     UPDATE tags
     SET name = #{name},
         updated_at = CURRENT_TIMESTAMP
-    WHERE id = #{id}
+    WHERE id = #{id} AND user_id = #{userId}
   </update>
 
   <delete id="deleteById">
-    DELETE FROM tags WHERE id = #{id}
+    DELETE FROM tags WHERE id = #{id} AND user_id = #{userId}
   </delete>
 </mapper>

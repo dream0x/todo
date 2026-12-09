@@ -12,11 +12,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TagEntity {
   private UUID id;
+  private UUID userId;
   private String name;
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
 
-  public TagEntity(CreateTagRequest request) {
+  public TagEntity(UUID userId, CreateTagRequest request) {
+    this.userId = userId;
     this.name = request.name();
   }
 }

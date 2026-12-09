@@ -36,6 +36,38 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/auth/signup": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations["signup"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/login": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations["login"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/todos/{id}": {
 		parameters: {
 			query?: never;
@@ -66,6 +98,22 @@ export interface paths {
 		options?: never;
 		head?: never;
 		patch: operations["update_1"];
+		trace?: never;
+	};
+	"/auth/me": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations["me"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
 		trace?: never;
 	};
 }
@@ -106,6 +154,25 @@ export interface components {
 		};
 		CreateTagRequest: {
 			name: string;
+		};
+		SignupRequest: {
+			/** Format: email */
+			email: string;
+			password: string;
+		};
+		AuthResponse: {
+			token?: string;
+			user?: components["schemas"]["UserResponse"];
+		};
+		UserResponse: {
+			/** Format: uuid */
+			id?: string;
+			email?: string;
+		};
+		LoginRequest: {
+			/** Format: email */
+			email: string;
+			password: string;
 		};
 		UpdateTodoRequest: {
 			name: string;
@@ -213,6 +280,54 @@ export interface operations {
 				};
 				content: {
 					"*/*": components["schemas"]["TagResponse"];
+				};
+			};
+		};
+	};
+	signup: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["SignupRequest"];
+			};
+		};
+		responses: {
+			/** @description Created */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["AuthResponse"];
+				};
+			};
+		};
+	};
+	login: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["LoginRequest"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["AuthResponse"];
 				};
 			};
 		};
@@ -327,6 +442,26 @@ export interface operations {
 				};
 				content: {
 					"*/*": components["schemas"]["TagResponse"];
+				};
+			};
+		};
+	};
+	me: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["UserResponse"];
 				};
 			};
 		};

@@ -17,6 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TodoEntity {
   private UUID id;
+  private UUID userId;
   private String name;
   private String description;
   private boolean completed;
@@ -26,7 +27,8 @@ public class TodoEntity {
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
 
-  public TodoEntity(CreateTodoRequest request) {
+  public TodoEntity(UUID userId, CreateTodoRequest request) {
+    this.userId = userId;
     this.name = request.name();
     this.description = request.description();
     this.completed = false;
@@ -35,6 +37,7 @@ public class TodoEntity {
 
   public TodoEntity(TodoEntity todo, UpdateTodoRequest request) {
     this.id = todo.getId();
+    this.userId = todo.getUserId();
     this.name = request.name();
     this.description = request.description();
     this.completed = request.completed();

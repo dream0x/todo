@@ -1,5 +1,6 @@
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { Controller } from "react-hook-form";
+import type { KeyboardTypeOptions, TextInputProps } from "react-native";
 import { Input, Text, YStack } from "tamagui";
 
 type FormInputFieldProps<T extends FieldValues> = {
@@ -8,6 +9,9 @@ type FormInputFieldProps<T extends FieldValues> = {
 	label: string;
 	placeholder?: string;
 	error?: string;
+	secureTextEntry?: boolean;
+	keyboardType?: KeyboardTypeOptions;
+	autoCapitalize?: TextInputProps["autoCapitalize"];
 };
 
 export default function FormInputField<T extends FieldValues>(
@@ -25,6 +29,9 @@ export default function FormInputField<T extends FieldValues>(
 						value={value as string}
 						onChangeText={onChange}
 						onBlur={onBlur}
+						secureTextEntry={props.secureTextEntry}
+						keyboardType={props.keyboardType}
+						autoCapitalize={props.autoCapitalize}
 					/>
 					{props.error && <Text color="red">{props.error}</Text>}
 				</YStack>

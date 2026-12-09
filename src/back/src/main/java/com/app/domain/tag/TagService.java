@@ -20,24 +20,24 @@ import lombok.RequiredArgsConstructor;
 public class TagService {
   private final TagRepository tagRepository;
 
-  public List<TagResponse> findAll() {
-    return tagRepository.findAll().stream()
+  public List<TagResponse> findAll(UUID userId) {
+    return tagRepository.findAll(userId).stream()
         .map(TagResponse::from)
         .toList();
   }
 
-  public TagResponse create(CreateTagRequest request) {
-    if (tagRepository.findByName(request.name()).isPresent()) {
+  public TagResponse create(UUID userId, CreateTagRequest request) {
+    if (tagRepository.findByName(request.name(), userId).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "同じ名前のタグが既に存在します。");
     }
-    TagEntity createTag = new TagEntity(request);
+    TagEntity createTag = new TagEntity(userId, request);
     tagRepository.create(createTag);
-    return findById(createTag.getId());
+    return findById(userId, createTag.getId());
   }
 
-  public TagResponse update(UUID id, UpdateTagRequest request) {
-    TagEntity findTag = findEntityById(id);
-    tagRepository.findByName(request.name())
+  public TagResponse update(UUID userId, UUID id, UpdateTagRequest request) {
+    TagEntity findTag = findEntityById(userId, id);
+    tagRepository.findByName(request.name(), userId)
         .filter(existing -> !existing.getId().equals(findTag.getId()))
         .ifPresent(existing -> {
           throw new ResponseStatusException(HttpStatus.CONFLICT, "同じ名前のタグが既に存在します。");
@@ -46,21 +46,21 @@ public class TagService {
     if (tagRepository.update(findTag) == 0) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。");
     }
-    return findById(id);
+    return findById(userId, id);
   }
 
-  public void delete(UUID id) {
-    if (tagRepository.deleteById(id) == 0) {
+  public void delete(UUID userId, UUID id) {
+    if (tagRepository.deleteById(id, userId) == 0) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。");
     }
   }
 
-  private TagResponse findById(UUID id) {
-    return TagResponse.from(findEntityById(id));
+  private TagResponse findById(UUID userId, UUID id) {
+    return TagResponse.from(findEntityById(userId, id));
   }
 
-  private TagEntity findEntityById(UUID id) {
-    return tagRepository.findById(id)
+  private TagEntity findEntityById(UUID userId, UUID id) {
+    return tagRepository.findById(id, userId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。"));
   }
 }

@@ -10,7 +10,6 @@ spring:
     init:
       mode: always
       schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
 mybatis:
   mapper-locations: classpath:com/app/domain/**/*.xml
   type-handlers-package: com.app.mybatis
@@ -20,3 +19,7 @@ server:
   port: 8000
   servlet:
     context-path: /api
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-hours: 168

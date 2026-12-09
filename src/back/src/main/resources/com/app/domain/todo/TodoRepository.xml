@@ -14,7 +14,7 @@
   </resultMap>
 
   <sql id="selectTodoWithTags">
-    SELECT t.id, t.name, t.description, t.completed, t.due_date, t.version, t.created_at, t.updated_at,
+    SELECT t.id, t.user_id, t.name, t.description, t.completed, t.due_date, t.version, t.created_at, t.updated_at,
            g.id AS tag_id, g.name AS tag_name,
            g.created_at AS tag_created_at, g.updated_at AS tag_updated_at
     FROM todos t
@@ -24,18 +24,19 @@
 
   <select id="findAll" resultMap="todoResultMap">
     <include refid="selectTodoWithTags" />
+    WHERE t.user_id = #{userId}
     ORDER BY t.created_at, t.id, g.created_at, g.id
   </select>
 
   <select id="findById" resultMap="todoResultMap">
     <include refid="selectTodoWithTags" />
-    WHERE t.id = #{id}
+    WHERE t.id = #{id} AND t.user_id = #{userId}
     ORDER BY g.created_at, g.id
   </select>
 
   <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-    INSERT INTO todos (name, description, completed, due_date)
-    VALUES (#{name}, #{description}, #{completed}, #{dueDate})
+    INSERT INTO todos (user_id, name, description, completed, due_date)
+    VALUES (#{userId}, #{name}, #{description}, #{completed}, #{dueDate})
   </insert>
 
   <update id="update">
@@ -46,7 +47,7 @@
         due_date = #{dueDate},
         version = version + 1,
         updated_at = CURRENT_TIMESTAMP
-    WHERE id = #{id} AND version = #{version}
+    WHERE id = #{id} AND version = #{version} AND user_id = #{userId}
   </update>
 
   <delete id="deleteTagsByTodoId">
@@ -62,6 +63,6 @@
   </insert>
 
   <delete id="deleteById">
-    DELETE FROM todos WHERE id = #{id}
+    DELETE FROM todos WHERE id = #{id} AND user_id = #{userId}
   </delete>
 </mapper>
