@@ -4,7 +4,7 @@ import { z } from "zod";
 import FormInputField from "@/domain/common/FormInputField";
 import FormLayout from "@/domain/common/FormLayout";
 import { useTagStore } from "@/domain/tag/tag.store";
-import type { Tag, TagFormValues } from "@/domain/tag/tag.types";
+import type { Tag } from "@/domain/tag/tag.types";
 
 const formSchema = z.object({
 	name: z
@@ -13,6 +13,8 @@ const formSchema = z.object({
 		.min(1, "タグ名を入力してください")
 		.max(50, "タグ名は50文字以内で入力してください"),
 });
+
+type FormValues = z.infer<typeof formSchema>;
 
 type TagFormProps =
 	| { type: "create"; tag?: undefined }
@@ -28,12 +30,12 @@ export default function TagForm(props: TagFormProps) {
 		reset,
 		setError,
 		formState: { errors, isSubmitting },
-	} = useForm<TagFormValues>({
+	} = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
 		defaultValues: { name: props.tag?.name ?? "" },
 	});
 
-	const onSubmit = async (values: TagFormValues) => {
+	const onSubmit = async (values: FormValues) => {
 		try {
 			if (props.type === "create") {
 				await createTag({ name: values.name });

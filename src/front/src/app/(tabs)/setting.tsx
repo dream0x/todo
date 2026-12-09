@@ -1,7 +1,7 @@
 import { Button, Text, YStack } from "tamagui";
 import { useAuthStore } from "@/domain/auth/auth.store";
 
-export default function About() {
+export default function Setting() {
 	const user = useAuthStore((state) => state.user);
 	const logout = useAuthStore((state) => state.logout);
 

@@ -30,14 +30,13 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
   public AuthResponse signup(SignupRequest request) {
-    String email = request.email();
     if (request.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "パスワードは72バイト以内で入力してください。");
     }
-    if (userRepository.findByEmail(email).isPresent()) {
+    if (userRepository.findByEmail(request.email()).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "このメールアドレスは既に登録されています。");
     }
-    UserEntity user = new UserEntity(email, passwordEncoder.encode(request.password()));
+    UserEntity user = new UserEntity(request.email(), passwordEncoder.encode(request.password()));
     userRepository.create(user);
     return issueToken(user);
   }

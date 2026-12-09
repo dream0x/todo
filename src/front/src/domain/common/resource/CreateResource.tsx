@@ -1,9 +1,9 @@
 import { Plus } from "lucide-react-native";
-import type { JSX } from "react/jsx-runtime";
+import type { ReactElement } from "react";
 import { Button } from "tamagui";
-import ResourceFormDialog from "./ResourceFormDialog";
+import ResourceFormDialog from "@/domain/common/resource/ResourceFormDialog";
 
-export default function CreateResource(props: { createForm: JSX.Element }) {
+export default function CreateResource(props: { createForm: ReactElement }) {
 	return (
 		<ResourceFormDialog
 			triggerContents={<Button icon={<Plus />}>作成</Button>}

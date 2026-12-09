@@ -1,12 +1,12 @@
-import type { JSX } from "react";
+import type { ReactElement } from "react";
 import { useEffect, useId } from "react";
 import { Platform } from "react-native";
 import { Dialog } from "tamagui";
-import { useDialogStore } from "../dialog.store";
+import { useDialogStore } from "@/domain/common/dialog.store";
 
 export default function ResourceFormDialog(props: {
-	triggerContents: JSX.Element;
-	contents: JSX.Element;
+	triggerContents: ReactElement;
+	contents: ReactElement;
 }) {
 	const isMobile = Platform.OS !== "web";
 	const id = useId();

@@ -1,13 +1,15 @@
 import { Trash } from "lucide-react-native";
 import { Button, YStack } from "tamagui";
-import { useDialogStore } from "../dialog.store";
-import ResourceFormDialog from "./ResourceFormDialog";
-import type { ResourceType } from "./resource.type";
+import { useDialogStore } from "@/domain/common/dialog.store";
+import ResourceFormDialog from "@/domain/common/resource/ResourceFormDialog";
+import type { ResourceType } from "@/domain/common/resource/resource.type";
 
-export default function DeleteResource<T extends ResourceType>(props: {
-	resource: T;
+type DeleteResourceProps = {
+	resource: ResourceType;
 	deleteResource: (id: string) => void;
-}) {
+};
+
+export default function DeleteResource(props: DeleteResourceProps) {
 	return (
 		<ResourceFormDialog
 			triggerContents={<Button icon={<Trash />} />}
@@ -16,10 +18,7 @@ export default function DeleteResource<T extends ResourceType>(props: {
 	);
 }
 
-function DeleteResourceContents<T extends ResourceType>(props: {
-	resource: T;
-	deleteResource: (id: string) => void;
-}) {
+function DeleteResourceContents(props: DeleteResourceProps) {
 	const closeDialog = useDialogStore((state) => state.closeTop);
 
 	return (

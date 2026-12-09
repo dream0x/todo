@@ -2,18 +2,14 @@ import { Circle, CircleChevronDown } from "lucide-react-native";
 import { useEffect } from "react";
 import { Button, Text, XStack, YStack } from "tamagui";
 import CreateResource from "@/domain/common/resource/CreateResource";
-import ResourceItem from "../common/resource/ResourceItem";
-import CreateTodoForm from "./CreateTodoForm";
-import { useTodoStore } from "./todo.store";
-import type { Todo } from "./todo.types";
-import UpdateTodoForm from "./UpdateTodoForm";
+import ResourceItem from "@/domain/common/resource/ResourceItem";
+import TodoForm from "@/domain/todo/TodoForm";
+import { useTodoStore } from "@/domain/todo/todo.store";
+import type { Todo } from "@/domain/todo/todo.types";
 
 export default function TodoList() {
-	const { todos, fetchTodos, deleteTodo, toggleTodo } = useTodoStore(
-		(state) => state,
-	);
-	const incompleteTodos = todos.filter((todo) => !todo.completed);
-	const completedTodos = todos.filter((todo) => todo.completed);
+	const todos = useTodoStore((state) => state.todos);
+	const fetchTodos = useTodoStore((state) => state.fetchTodos);
 
 	useEffect(() => {
 		fetchTodos();
@@ -21,50 +17,37 @@ export default function TodoList() {
 
 	return (
 		<YStack gap="$10">
-			<CreateResource createForm={<CreateTodoForm />} />
-
-			<YStack>
-				<Text>未完了</Text>
-				{incompleteTodos.map((todo) => (
-					<TodoItem
-						key={todo.id}
-						todo={todo}
-						toggleTodo={toggleTodo}
-						deleteTodo={deleteTodo}
-					/>
-				))}
-			</YStack>
-
-			<YStack>
-				<Text>完了</Text>
-				{completedTodos.map((todo) => (
-					<TodoItem
-						key={todo.id}
-						todo={todo}
-						toggleTodo={toggleTodo}
-						deleteTodo={deleteTodo}
-					/>
-				))}
-			</YStack>
+			<CreateResource createForm={<TodoForm type="create" />} />
+			<TodoSection title="未完了" todos={todos.filter((t) => !t.completed)} />
+			<TodoSection title="完了" todos={todos.filter((t) => t.completed)} />
 		</YStack>
 	);
 }
 
-function TodoItem(props: {
-	todo: Todo;
-	toggleTodo: (id: string) => void;
-	deleteTodo: (id: string) => void;
-}) {
+function TodoSection(props: { title: string; todos: Todo[] }) {
 	return (
-		<XStack key={props.todo.id}>
-			<Button onPress={() => props.toggleTodo(props.todo.id)}>
+		<YStack>
+			<Text>{props.title}</Text>
+			{props.todos.map((todo) => (
+				<TodoItem key={todo.id} todo={todo} />
+			))}
+		</YStack>
+	);
+}
+
+function TodoItem(props: { todo: Todo }) {
+	const toggleTodo = useTodoStore((state) => state.toggleTodo);
+	const deleteTodo = useTodoStore((state) => state.deleteTodo);
+
+	return (
+		<XStack>
+			<Button onPress={() => toggleTodo(props.todo.id)}>
 				{props.todo.completed ? <CircleChevronDown /> : <Circle />}
 			</Button>
 			<ResourceItem
-				key={props.todo.id}
 				resource={props.todo}
-				updateForm={<UpdateTodoForm resource={props.todo} />}
-				deleteResource={props.deleteTodo}
+				updateForm={<TodoForm type="update" todo={props.todo} />}
+				deleteResource={deleteTodo}
 			/>
 		</XStack>
 	);

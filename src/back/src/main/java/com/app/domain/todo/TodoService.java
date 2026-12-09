@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional
 public class TodoService {
+  private static final String TODO_NOT_FOUND_MESSAGE = "対象のTodoが見つかりません。";
+  private static final String TAG_NOT_FOUND_MESSAGE = "対象のタグが見つかりません。";
+
   private final TodoRepository todoRepository;
   private final TagRepository tagRepository;
 
@@ -33,25 +36,24 @@ public class TodoService {
   }
 
   public TodoResponse create(UUID userId, CreateTodoRequest request) {
-    TodoEntity createTodo = new TodoEntity(userId, request);
-    todoRepository.create(createTodo);
-    replaceTags(userId, createTodo.getId(), request.tagIds());
-    return findById(userId, createTodo.getId());
+    TodoEntity todo = new TodoEntity(userId, request);
+    todoRepository.create(todo);
+    replaceTags(userId, todo.getId(), request.tagIds());
+    return findById(userId, todo.getId());
   }
 
   public TodoResponse update(UUID userId, UUID id, UpdateTodoRequest request) {
-    TodoEntity findTodo = findEntityById(userId, id);
-    TodoEntity updateTodo = new TodoEntity(findTodo, request);
-    if (todoRepository.update(updateTodo) == 0) {
+    TodoEntity todo = new TodoEntity(findEntityById(userId, id), request);
+    if (todoRepository.update(todo) == 0) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "別のリクエストによってTodoが変更されました。");
     }
-    replaceTags(userId, updateTodo.getId(), request.tagIds());
-    return findById(userId, updateTodo.getId());
+    replaceTags(userId, id, request.tagIds());
+    return findById(userId, id);
   }
 
   public void delete(UUID userId, UUID id) {
     if (todoRepository.deleteById(id, userId) == 0) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のTodoが見つかりません。");
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, TODO_NOT_FOUND_MESSAGE);
     }
   }
 
@@ -59,7 +61,7 @@ public class TodoService {
     List<UUID> tagIds = requestedTagIds.stream().distinct().toList();
     for (UUID tagId : tagIds) {
       if (tagRepository.findById(tagId, userId).isEmpty()) {
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。");
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, TAG_NOT_FOUND_MESSAGE);
       }
     }
     todoRepository.deleteTagsByTodoId(todoId);
@@ -70,6 +72,6 @@ public class TodoService {
 
   private TodoEntity findEntityById(UUID userId, UUID id) {
     return todoRepository.findById(id, userId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のTodoが見つかりません。"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, TODO_NOT_FOUND_MESSAGE));
   }
 }

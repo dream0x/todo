@@ -1,13 +1,12 @@
-import type { JSX } from "react/jsx-runtime";
+import type { ReactElement } from "react";
 import { Button, YStack } from "tamagui";
-import DeleteResource from "./DeleteResource";
-import ResourceFormDialog from "./ResourceFormDialog";
-import type { ResourceType } from "./resource.type";
-import UpdateResource from "./UpdateResource";
+import DeleteResource from "@/domain/common/resource/DeleteResource";
+import ResourceFormDialog from "@/domain/common/resource/ResourceFormDialog";
+import type { ResourceType } from "@/domain/common/resource/resource.type";
 
-export default function ResourceItem<T extends ResourceType>(props: {
-	resource: T;
-	updateForm: JSX.Element;
+export default function ResourceItem(props: {
+	resource: ResourceType;
+	updateForm: ReactElement;
 	deleteResource: (id: string) => void;
 }) {
 	return (
@@ -19,7 +18,7 @@ export default function ResourceItem<T extends ResourceType>(props: {
 						resource={props.resource}
 						deleteResource={props.deleteResource}
 					/>
-					<UpdateResource updateForm={props.updateForm} />
+					{props.updateForm}
 				</YStack>
 			}
 		/>

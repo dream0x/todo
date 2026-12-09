@@ -36,7 +36,7 @@ export default function FormTagSelectField<
 						<Select
 							multiple
 							value={selectedIds}
-							onValueChange={(ids) => onChange(ids)}
+							onValueChange={onChange}
 							renderValue={(ids) =>
 								tags
 									.filter((tag) => ids.includes(tag.id))

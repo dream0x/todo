@@ -18,6 +18,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional
 public class TagService {
+  private static final String NOT_FOUND_MESSAGE = "対象のタグが見つかりません。";
+  private static final String DUPLICATE_MESSAGE = "同じ名前のタグが既に存在します。";
+
   private final TagRepository tagRepository;
 
   public List<TagResponse> findAll(UUID userId) {
@@ -28,30 +31,30 @@ public class TagService {
 
   public TagResponse create(UUID userId, CreateTagRequest request) {
     if (tagRepository.findByName(request.name(), userId).isPresent()) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "同じ名前のタグが既に存在します。");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, DUPLICATE_MESSAGE);
     }
-    TagEntity createTag = new TagEntity(userId, request);
-    tagRepository.create(createTag);
-    return findById(userId, createTag.getId());
+    TagEntity tag = new TagEntity(userId, request);
+    tagRepository.create(tag);
+    return findById(userId, tag.getId());
   }
 
   public TagResponse update(UUID userId, UUID id, UpdateTagRequest request) {
-    TagEntity findTag = findEntityById(userId, id);
+    TagEntity tag = findEntityById(userId, id);
     tagRepository.findByName(request.name(), userId)
-        .filter(existing -> !existing.getId().equals(findTag.getId()))
+        .filter(existing -> !existing.getId().equals(id))
         .ifPresent(existing -> {
-          throw new ResponseStatusException(HttpStatus.CONFLICT, "同じ名前のタグが既に存在します。");
+          throw new ResponseStatusException(HttpStatus.CONFLICT, DUPLICATE_MESSAGE);
         });
-    findTag.setName(request.name());
-    if (tagRepository.update(findTag) == 0) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。");
+    tag.setName(request.name());
+    if (tagRepository.update(tag) == 0) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND_MESSAGE);
     }
     return findById(userId, id);
   }
 
   public void delete(UUID userId, UUID id) {
     if (tagRepository.deleteById(id, userId) == 0) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。");
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND_MESSAGE);
     }
   }
 
@@ -61,6 +64,6 @@ public class TagService {
 
   private TagEntity findEntityById(UUID userId, UUID id) {
     return tagRepository.findById(id, userId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタグが見つかりません。"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND_MESSAGE));
   }
 }

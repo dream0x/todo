@@ -1,7 +1,7 @@
 import { Pressable } from "react-native";
 import { Text, YStack } from "tamagui";
+import { useSidebarStore } from "@/domain/common/sidebar.store";
 import SidebarTagSection from "@/domain/tag/SidebarTagSection";
-import { useSidebarStore } from "./sidebar.store";
 
 const ITEMS = ["インボックス", "今日", "近日", "期限切れ"];
 

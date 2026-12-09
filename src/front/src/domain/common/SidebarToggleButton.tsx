@@ -1,6 +1,6 @@
 import { Menu } from "lucide-react-native";
 import { Pressable } from "react-native";
-import { useSidebarStore } from "./sidebar.store";
+import { useSidebarStore } from "@/domain/common/sidebar.store";
 
 export default function SidebarToggleButton({ color }: { color?: string }) {
 	const toggle = useSidebarStore((state) => state.toggle);

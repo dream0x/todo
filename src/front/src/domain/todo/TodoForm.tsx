@@ -3,9 +3,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import FormDateField from "@/domain/common/FormDateField";
 import FormInputField from "@/domain/common/FormInputField";
+import FormLayout from "@/domain/common/FormLayout";
 import FormTagSelectField from "@/domain/tag/FormTagSelectField";
 import { useTodoStore } from "@/domain/todo/todo.store";
-import FormLayout from "../common/FormLayout";
+import type { Todo } from "@/domain/todo/todo.types";
 
 const formSchema = z.object({
 	name: z
@@ -23,8 +24,13 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export default function CreateTodoForm() {
-	const create = useTodoStore((state) => state.createTodo);
+type TodoFormProps =
+	| { type: "create"; todo?: undefined }
+	| { type: "update"; todo: Todo };
+
+export default function TodoForm(props: TodoFormProps) {
+	const createTodo = useTodoStore((state) => state.createTodo);
+	const updateTodo = useTodoStore((state) => state.updateTodo);
 
 	const {
 		control,
@@ -33,17 +39,31 @@ export default function CreateTodoForm() {
 		formState: { errors, isSubmitting },
 	} = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
-		defaultValues: { name: "", description: "", dueDate: "", tagIds: [] },
+		defaultValues: {
+			name: props.todo?.name ?? "",
+			description: props.todo?.description ?? "",
+			dueDate: props.todo?.dueDate ?? "",
+			tagIds: props.todo?.tags.map((tag) => tag.id) ?? [],
+		},
 	});
 
 	const onSubmit = async (values: FormValues) => {
-		await create({ ...values, dueDate: values.dueDate || undefined });
+		const input = { ...values, dueDate: values.dueDate || undefined };
+		if (props.type === "create") {
+			await createTodo(input);
+		} else {
+			await updateTodo(props.todo.id, {
+				...input,
+				completed: props.todo.completed,
+				version: props.todo.version,
+			});
+		}
 		reset(values);
 	};
 
 	return (
 		<FormLayout
-			type="create"
+			type={props.type}
 			handleSubmit={handleSubmit}
 			onSubmit={onSubmit}
 			isSubmitting={isSubmitting}
