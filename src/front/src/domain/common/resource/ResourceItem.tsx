@@ -11,7 +11,9 @@ export default function ResourceItem(props: {
 }) {
 	return (
 		<ResourceFormDialog
-			triggerContents={<Button>{props.resource.name}</Button>}
+			triggerContents={
+				<Button justifyContent="flex-start">{props.resource.name}</Button>
+			}
 			contents={
 				<YStack>
 					<DeleteResource
