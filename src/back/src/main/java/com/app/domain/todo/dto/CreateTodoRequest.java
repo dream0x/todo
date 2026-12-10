@@ -12,5 +12,6 @@ public record CreateTodoRequest(
     @NotBlank @Size(max = 255) String name,
     @NotNull @Size(max = 255) String description,
     LocalDate dueDate,
-    @NotNull List<@NotNull UUID> tagIds) {
+    @NotNull List<@NotNull UUID> tagIds,
+    @NotNull UUID projectId) {
 }

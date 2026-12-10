@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.app.domain.auth.dto.AuthResponse;
 import com.app.domain.auth.dto.LoginRequest;
 import com.app.domain.auth.dto.SignupRequest;
+import com.app.domain.project.ProjectService;
 import com.app.domain.user.UserEntity;
 import com.app.domain.user.UserRepository;
 import com.app.domain.user.dto.UserResponse;
@@ -27,6 +28,7 @@ public class AuthService {
 
   private final UserRepository userRepository;
   private final JwtService jwtService;
+  private final ProjectService projectService;
   private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
   public AuthResponse signup(SignupRequest request) {
@@ -38,6 +40,7 @@ public class AuthService {
     }
     UserEntity user = new UserEntity(request.email(), passwordEncoder.encode(request.password()));
     userRepository.create(user);
+    projectService.createInbox(user.getId());
     return issueToken(user);
   }
 

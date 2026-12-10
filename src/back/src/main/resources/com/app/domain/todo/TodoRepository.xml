@@ -14,7 +14,7 @@
   </resultMap>
 
   <sql id="selectTodoWithTags">
-    SELECT t.id, t.user_id, t.name, t.description, t.completed, t.due_date, t.version, t.created_at, t.updated_at,
+    SELECT t.id, t.user_id, t.project_id, t.name, t.description, t.completed, t.due_date, t.version, t.created_at, t.updated_at,
            g.id AS tag_id, g.name AS tag_name,
            g.created_at AS tag_created_at, g.updated_at AS tag_updated_at
     FROM todos t
@@ -35,13 +35,14 @@
   </select>
 
   <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-    INSERT INTO todos (user_id, name, description, completed, due_date)
-    VALUES (#{userId}, #{name}, #{description}, #{completed}, #{dueDate})
+    INSERT INTO todos (user_id, project_id, name, description, completed, due_date)
+    VALUES (#{userId}, #{projectId}, #{name}, #{description}, #{completed}, #{dueDate})
   </insert>
 
   <update id="update">
     UPDATE todos
-    SET name = #{name},
+    SET project_id = #{projectId},
+        name = #{name},
         description = #{description},
         completed = #{completed},
         due_date = #{dueDate},

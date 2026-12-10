@@ -4,6 +4,8 @@ import { z } from "zod";
 import FormDateField from "@/domain/common/FormDateField";
 import FormInputField from "@/domain/common/FormInputField";
 import FormLayout from "@/domain/common/FormLayout";
+import FormProjectSelectField from "@/domain/project/FormProjectSelectField";
+import { useProjectStore } from "@/domain/project/project.store";
 import FormTagSelectField from "@/domain/tag/FormTagSelectField";
 import { useTodoStore } from "@/domain/todo/todo.store";
 import type { Todo } from "@/domain/todo/todo.types";
@@ -20,6 +22,7 @@ const formSchema = z.object({
 		.max(200, "説明は200文字以内で入力してください"),
 	dueDate: z.string(),
 	tagIds: z.array(z.string()),
+	projectId: z.string().min(1, "プロジェクトを選択してください"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -31,6 +34,7 @@ type TodoFormProps =
 export default function TodoForm(props: TodoFormProps) {
 	const createTodo = useTodoStore((state) => state.createTodo);
 	const updateTodo = useTodoStore((state) => state.updateTodo);
+	const selectedProjectId = useProjectStore((state) => state.selectedProjectId);
 
 	const {
 		control,
@@ -44,6 +48,7 @@ export default function TodoForm(props: TodoFormProps) {
 			description: props.todo?.description ?? "",
 			dueDate: props.todo?.dueDate ?? "",
 			tagIds: props.todo?.tags.map((tag) => tag.id) ?? [],
+			projectId: props.todo?.projectId ?? selectedProjectId ?? "",
 		},
 	});
 
@@ -85,6 +90,8 @@ export default function TodoForm(props: TodoFormProps) {
 			/>
 
 			<FormDateField control={control} name="dueDate" label="期限日" />
+
+			<FormProjectSelectField control={control} />
 
 			<FormTagSelectField control={control} />
 		</FormLayout>

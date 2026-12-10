@@ -10,6 +10,7 @@ import com.app.domain.todo.TodoEntity;
 
 public record TodoResponse(
     UUID id,
+    UUID projectId,
     String name,
     String description,
     boolean completed,
@@ -22,6 +23,7 @@ public record TodoResponse(
   public static TodoResponse from(TodoEntity todo) {
     return new TodoResponse(
         todo.getId(),
+        todo.getProjectId(),
         todo.getName(),
         todo.getDescription(),
         todo.isCompleted(),

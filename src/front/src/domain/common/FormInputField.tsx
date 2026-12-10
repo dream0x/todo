@@ -29,7 +29,7 @@ export default function FormInputField<T extends FieldValues>(
 						value={value as string}
 						onChangeText={onChange}
 						onBlur={onBlur}
-						secureTextEntry={props.secureTextEntry}
+						type={props.secureTextEntry ? "password" : undefined}
 						keyboardType={props.keyboardType}
 						autoCapitalize={props.autoCapitalize}
 					/>

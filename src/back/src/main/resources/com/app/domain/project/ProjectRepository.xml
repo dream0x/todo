@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.app.domain.project.ProjectRepository">
+
+  <select id="findAll" resultType="com.app.domain.project.ProjectEntity">
+    SELECT id, user_id, name, is_inbox AS inbox, created_at, updated_at
+    FROM projects
+    WHERE user_id = #{userId}
+    ORDER BY is_inbox DESC, created_at, id
+  </select>
+
+  <select id="findById" resultType="com.app.domain.project.ProjectEntity">
+    SELECT id, user_id, name, is_inbox AS inbox, created_at, updated_at
+    FROM projects
+    WHERE id = #{id} AND user_id = #{userId}
+  </select>
+
+  <select id="findByName" resultType="com.app.domain.project.ProjectEntity">
+    SELECT id, user_id, name, is_inbox AS inbox, created_at, updated_at
+    FROM projects
+    WHERE name = #{name} AND user_id = #{userId}
+  </select>
+
+  <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO projects (user_id, name, is_inbox)
+    VALUES (#{userId}, #{name}, #{inbox})
+  </insert>
+
+  <update id="update">
+    UPDATE projects
+    SET name = #{name},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id} AND user_id = #{userId}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM projects WHERE id = #{id} AND user_id = #{userId}
+  </delete>
+</mapper>

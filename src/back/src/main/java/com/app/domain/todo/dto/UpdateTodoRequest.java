@@ -14,5 +14,6 @@ public record UpdateTodoRequest(
     @NotNull Boolean completed,
     @NotNull Integer version,
     LocalDate dueDate,
-    @NotNull List<@NotNull UUID> tagIds) {
+    @NotNull List<@NotNull UUID> tagIds,
+    @NotNull UUID projectId) {
 }

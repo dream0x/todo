@@ -1,21 +1,32 @@
 import { Pressable } from "react-native";
 import { Text, YStack } from "tamagui";
 import { useSidebarStore } from "@/domain/common/sidebar.store";
+import { useProjectStore } from "@/domain/project/project.store";
+import SidebarProjectSection from "@/domain/project/SidebarProjectSection";
 import SidebarTagSection from "@/domain/tag/SidebarTagSection";
+import { TODO_VIEW_LABELS, type TodoView } from "@/domain/todo/todo.view";
 
-const ITEMS = ["インボックス", "今日", "近日", "期限切れ"];
+const VIEWS: TodoView[] = ["all", "today", "upcoming", "overdue"];
 
 export default function Sidebar() {
 	const isOpen = useSidebarStore((state) => state.isOpen);
 	const close = useSidebarStore((state) => state.close);
-	const setHeaderTitle = useSidebarStore((state) => state.setHeaderTitle);
+	const selectedView = useSidebarStore((state) => state.selectedView);
+	const selectView = useSidebarStore((state) => state.selectView);
+	const projects = useProjectStore((state) => state.projects);
+	const selectedProjectId = useProjectStore((state) => state.selectedProjectId);
+	const selectProject = useProjectStore((state) => state.selectProject);
 
 	if (!isOpen) {
 		return null;
 	}
 
-	const selectItem = (title: string) => {
-		setHeaderTitle(title);
+	const inbox = projects.find((project) => project.inbox);
+
+	const selectInbox = () => {
+		if (inbox) {
+			selectProject(inbox.id);
+		}
 		close();
 	};
 
@@ -46,13 +57,39 @@ export default function Sidebar() {
 				borderColor="$borderColor"
 				gap="$2"
 			>
-				{ITEMS.map((title) => (
-					<Pressable key={title} onPress={() => selectItem(title)}>
-						<Text fontSize="$5">{title}</Text>
-					</Pressable>
+				{VIEWS.map((view) => (
+					<SidebarNavItem
+						key={view}
+						label={TODO_VIEW_LABELS[view]}
+						isSelected={selectedView === view}
+						onPress={() => {
+							selectView(view);
+							close();
+						}}
+					/>
 				))}
+				<SidebarNavItem
+					label="インボックス"
+					isSelected={selectedView === null && inbox?.id === selectedProjectId}
+					onPress={selectInbox}
+				/>
+				<SidebarProjectSection />
 				<SidebarTagSection />
 			</YStack>
 		</YStack>
+	);
+}
+
+function SidebarNavItem(props: {
+	label: string;
+	isSelected: boolean;
+	onPress: () => void;
+}) {
+	return (
+		<Pressable onPress={props.onPress}>
+			<Text fontSize="$5" fontWeight={props.isSelected ? "bold" : "normal"}>
+				{props.label}
+			</Text>
+		</Pressable>
 	);
 }

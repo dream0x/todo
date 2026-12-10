@@ -1,5 +1,5 @@
 import { Trash } from "lucide-react-native";
-import { Button, YStack } from "tamagui";
+import { Button, Text, YStack } from "tamagui";
 import { useDialogStore } from "@/domain/common/dialog.store";
 import ResourceFormDialog from "@/domain/common/resource/ResourceFormDialog";
 import type { ResourceType } from "@/domain/common/resource/resource.type";
@@ -7,6 +7,7 @@ import type { ResourceType } from "@/domain/common/resource/resource.type";
 type DeleteResourceProps = {
 	resource: ResourceType;
 	deleteResource: (id: string) => void;
+	warning?: string;
 };
 
 export default function DeleteResource(props: DeleteResourceProps) {
@@ -23,6 +24,7 @@ function DeleteResourceContents(props: DeleteResourceProps) {
 
 	return (
 		<YStack gap="$2.5">
+			{props.warning && <Text color="$color11">{props.warning}</Text>}
 			<Button
 				theme="inverse"
 				onPress={() => {

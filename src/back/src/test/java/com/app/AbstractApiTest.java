@@ -1,16 +1,19 @@
 package com.app;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.jayway.jsonpath.JsonPath;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -49,5 +52,13 @@ public abstract class AbstractApiTest {
 
   protected static String idOf(MvcResult result) throws Exception {
     return JsonPath.read(content(result), "$.id");
+  }
+
+  protected String inboxIdOf(String token) throws Exception {
+    MvcResult result = mockMvc.perform(get("/projects").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+        .andExpect(status().isOk())
+        .andReturn();
+    List<String> inboxIds = JsonPath.read(content(result), "$[?(@.inbox == true)].id");
+    return inboxIds.get(0);
   }
 }

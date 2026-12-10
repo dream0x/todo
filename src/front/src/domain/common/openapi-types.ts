@@ -36,6 +36,22 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/projects": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations["findAll_2"];
+		put?: never;
+		post: operations["create_2"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/auth/signup": {
 		parameters: {
 			query?: never;
@@ -100,6 +116,22 @@ export interface paths {
 		patch: operations["update_1"];
 		trace?: never;
 	};
+	"/projects/{id}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete: operations["delete_2"];
+		options?: never;
+		head?: never;
+		patch: operations["update_2"];
+		trace?: never;
+	};
 	"/auth/me": {
 		parameters: {
 			query?: never;
@@ -126,6 +158,8 @@ export interface components {
 			/** Format: date */
 			dueDate?: string;
 			tagIds: string[];
+			/** Format: uuid */
+			projectId: string;
 		};
 		TagResponse: {
 			/** Format: uuid */
@@ -139,6 +173,8 @@ export interface components {
 		TodoResponse: {
 			/** Format: uuid */
 			id?: string;
+			/** Format: uuid */
+			projectId?: string;
 			name?: string;
 			description?: string;
 			completed?: boolean;
@@ -154,6 +190,19 @@ export interface components {
 		};
 		CreateTagRequest: {
 			name: string;
+		};
+		CreateProjectRequest: {
+			name: string;
+		};
+		ProjectResponse: {
+			/** Format: uuid */
+			id?: string;
+			name?: string;
+			inbox?: boolean;
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
 		};
 		SignupRequest: {
 			/** Format: email */
@@ -183,8 +232,13 @@ export interface components {
 			/** Format: date */
 			dueDate?: string;
 			tagIds: string[];
+			/** Format: uuid */
+			projectId: string;
 		};
 		UpdateTagRequest: {
+			name: string;
+		};
+		UpdateProjectRequest: {
 			name: string;
 		};
 	};
@@ -280,6 +334,50 @@ export interface operations {
 				};
 				content: {
 					"*/*": components["schemas"]["TagResponse"];
+				};
+			};
+		};
+	};
+	findAll_2: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["ProjectResponse"][];
+				};
+			};
+		};
+	};
+	create_2: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["CreateProjectRequest"];
+			};
+		};
+		responses: {
+			/** @description Created */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["ProjectResponse"];
 				};
 			};
 		};
@@ -442,6 +540,52 @@ export interface operations {
 				};
 				content: {
 					"*/*": components["schemas"]["TagResponse"];
+				};
+			};
+		};
+	};
+	delete_2: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description No Content */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	update_2: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["UpdateProjectRequest"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"*/*": components["schemas"]["ProjectResponse"];
 				};
 			};
 		};

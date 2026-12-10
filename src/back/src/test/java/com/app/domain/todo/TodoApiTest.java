@@ -26,11 +26,12 @@ class TodoApiTest extends AbstractApiTest {
   void createsUpdatesAndDeletesOwnTodo() throws Exception {
     String token = signupAndGetToken(uniqueEmail());
     String tagId = createTag(token, "work");
+    String projectId = inboxIdOf(token);
 
     MvcResult created = mockMvc.perform(post("/todos")
             .header(HttpHeaders.AUTHORIZATION, bearer(token))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(createBody("report", "2030-01-01", "[\"%s\"]".formatted(tagId))))
+            .content(createBody("report", "2030-01-01", "[\"%s\"]".formatted(tagId), projectId)))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.tags[0].id").value(tagId))
         .andReturn();
@@ -43,7 +44,7 @@ class TodoApiTest extends AbstractApiTest {
     mockMvc.perform(patch("/todos/{id}", todoId)
             .header(HttpHeaders.AUTHORIZATION, bearer(token))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(updateBody("report done", true, 0)))
+            .content(updateBody("report done", true, 0, projectId)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.completed").value(true))
         .andExpect(jsonPath("$.version").value(1));
@@ -52,7 +53,7 @@ class TodoApiTest extends AbstractApiTest {
     mockMvc.perform(patch("/todos/{id}", todoId)
             .header(HttpHeaders.AUTHORIZATION, bearer(token))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(updateBody("stale", false, 0)))
+            .content(updateBody("stale", false, 0, projectId)))
         .andExpect(status().isConflict());
 
     mockMvc.perform(delete("/todos/{id}", todoId).header(HttpHeaders.AUTHORIZATION, bearer(token)))
@@ -69,7 +70,7 @@ class TodoApiTest extends AbstractApiTest {
     mockMvc.perform(post("/todos")
             .header(HttpHeaders.AUTHORIZATION, bearer(token))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(createBody(" ", null, "[]")))
+            .content(createBody(" ", null, "[]", inboxIdOf(token))))
         .andExpect(status().isBadRequest());
   }
 
@@ -78,10 +79,11 @@ class TodoApiTest extends AbstractApiTest {
     String ownerToken = signupAndGetToken(uniqueEmail());
     String otherToken = signupAndGetToken(uniqueEmail());
     String tagId = createTag(ownerToken, "private");
+    String ownerProjectId = inboxIdOf(ownerToken);
     String todoId = idOf(mockMvc.perform(post("/todos")
             .header(HttpHeaders.AUTHORIZATION, bearer(ownerToken))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(createBody("secret", null, "[\"%s\"]".formatted(tagId))))
+            .content(createBody("secret", null, "[\"%s\"]".formatted(tagId), ownerProjectId)))
         .andReturn());
 
     mockMvc.perform(get("/todos").header(HttpHeaders.AUTHORIZATION, bearer(otherToken)))
@@ -92,14 +94,14 @@ class TodoApiTest extends AbstractApiTest {
     mockMvc.perform(patch("/todos/{id}", todoId)
             .header(HttpHeaders.AUTHORIZATION, bearer(otherToken))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(updateBody("hacked", true, 0)))
+            .content(updateBody("hacked", true, 0, ownerProjectId)))
         .andExpect(status().isNotFound());
     mockMvc.perform(delete("/todos/{id}", todoId).header(HttpHeaders.AUTHORIZATION, bearer(otherToken)))
         .andExpect(status().isNotFound());
     mockMvc.perform(post("/todos")
             .header(HttpHeaders.AUTHORIZATION, bearer(otherToken))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(createBody("borrowed", null, "[\"%s\"]".formatted(tagId))))
+            .content(createBody("borrowed", null, "[\"%s\"]".formatted(tagId), inboxIdOf(otherToken))))
         .andExpect(status().isNotFound());
 
     mockMvc.perform(get("/todos/{id}", todoId).header(HttpHeaders.AUTHORIZATION, bearer(ownerToken)))
@@ -116,14 +118,14 @@ class TodoApiTest extends AbstractApiTest {
         .andReturn());
   }
 
-  private static String createBody(String name, String dueDate, String tagIds) {
+  private static String createBody(String name, String dueDate, String tagIds, String projectId) {
     String due = dueDate == null ? "null" : "\"" + dueDate + "\"";
-    return "{\"name\":\"%s\",\"description\":\"desc\",\"dueDate\":%s,\"tagIds\":%s}"
-        .formatted(name, due, tagIds);
+    return "{\"name\":\"%s\",\"description\":\"desc\",\"dueDate\":%s,\"tagIds\":%s,\"projectId\":\"%s\"}"
+        .formatted(name, due, tagIds, projectId);
   }
 
-  private static String updateBody(String name, boolean completed, int version) {
-    return "{\"name\":\"%s\",\"description\":\"desc\",\"completed\":%s,\"version\":%d,\"dueDate\":null,\"tagIds\":[]}"
-        .formatted(name, completed, version);
+  private static String updateBody(String name, boolean completed, int version, String projectId) {
+    return "{\"name\":\"%s\",\"description\":\"desc\",\"completed\":%s,\"version\":%d,\"dueDate\":null,\"tagIds\":[],\"projectId\":\"%s\"}"
+        .formatted(name, completed, version, projectId);
   }
 }

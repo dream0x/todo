@@ -41,6 +41,7 @@ services:
       - DB_USER=postgres
       - DB_PASSWORD=postgres
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET を設定してください（32文字以上）}
+      - APP_SEED_ENABLED=true
     depends_on:
       - db
 

@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS todo_tags, todos, tags, users CASCADE;
+DROP TABLE IF EXISTS todo_tags, todos, tags, projects, users CASCADE;
 CREATE TABLE IF NOT EXISTS users (
   id            UUID PRIMARY KEY DEFAULT uuidv7(),
   email         VARCHAR(255) NOT NULL UNIQUE,
@@ -6,9 +6,21 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS projects (
+  id          UUID PRIMARY KEY DEFAULT uuidv7(),
+  user_id     UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  name        VARCHAR(50) NOT NULL,
+  is_inbox    BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (user_id, name)
+);
+-- 各ユーザーのインボックスは1つだけ
+CREATE UNIQUE INDEX IF NOT EXISTS projects_one_inbox_per_user ON projects (user_id) WHERE is_inbox;
 CREATE TABLE IF NOT EXISTS todos (
   id          UUID PRIMARY KEY DEFAULT uuidv7(),
   user_id     UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  project_id  UUID NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
   name        VARCHAR(255) NOT NULL,
   description VARCHAR(1000),
   completed   BOOLEAN NOT NULL DEFAULT FALSE,

@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { create } from "zustand";
 import type { AuthResponse, AuthState, User } from "@/domain/auth/auth.types";
 import { apiClient as client } from "@/domain/common/api.client";
+import { useProjectStore } from "@/domain/project/project.store";
 import { useTagStore } from "@/domain/tag/tag.store";
 import { useTodoStore } from "@/domain/todo/todo.store";
 
@@ -19,6 +20,7 @@ const applyToken = (token: string | null) => {
 const clearUserData = () => {
 	useTodoStore.setState({ todos: [] });
 	useTagStore.setState({ tags: [] });
+	useProjectStore.setState({ projects: [], selectedProjectId: null });
 };
 
 export const useAuthStore = create<AuthState>()((set) => {
