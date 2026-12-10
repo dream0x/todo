@@ -12,4 +12,6 @@ public interface UserRepository {
   Optional<UserEntity> findByEmail(String email);
 
   int create(UserEntity user);
+
+  int update(UserEntity user);
 }

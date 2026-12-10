@@ -4,19 +4,29 @@
 <mapper namespace="com.app.domain.user.UserRepository">
 
   <select id="findById" resultType="com.app.domain.user.UserEntity">
-    SELECT id, email, password_hash, created_at, updated_at
+    SELECT id, email, password_hash, name, icon_image, created_at, updated_at
     FROM users
     WHERE id = #{id}
   </select>
 
   <select id="findByEmail" resultType="com.app.domain.user.UserEntity">
-    SELECT id, email, password_hash, created_at, updated_at
+    SELECT id, email, password_hash, name, icon_image, created_at, updated_at
     FROM users
     WHERE email = #{email}
   </select>
 
   <insert id="create" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-    INSERT INTO users (email, password_hash)
-    VALUES (#{email}, #{passwordHash})
+    INSERT INTO users (email, password_hash, name, icon_image)
+    VALUES (#{email}, #{passwordHash}, #{name}, #{iconImage})
   </insert>
+
+  <update id="update">
+    UPDATE users
+    SET email = #{email},
+        password_hash = #{passwordHash},
+        name = #{name},
+        icon_image = #{iconImage},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id}
+  </update>
 </mapper>

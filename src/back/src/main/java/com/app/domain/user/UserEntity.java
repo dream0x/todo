@@ -12,6 +12,8 @@ public class UserEntity {
   private UUID id;
   private String email;
   private String passwordHash;
+  private String name;
+  private String iconImage;
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
 

@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
 import { type Href, useRouter } from "expo-router";
+import type { ReactNode } from "react";
+import type { Control, FieldErrors } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { Button, Text, YStack } from "tamagui";
 import { z } from "zod";
-import type { LoginRequest } from "@/domain/auth/auth.types";
 import FormInputField from "@/domain/common/FormInputField";
 
 export const emailSchema = z
@@ -12,14 +13,25 @@ export const emailSchema = z
 	.trim()
 	.pipe(z.email("正しいメールアドレスを入力してください"));
 
+export type AuthFormValues = {
+	email: string;
+	password: string;
+	name?: string;
+	iconImage?: string | null;
+};
+
 type AuthFormProps = {
-	schema: z.ZodType<LoginRequest, LoginRequest>;
+	schema: z.ZodType<AuthFormValues, AuthFormValues>;
 	passwordLabel: string;
 	submitLabel: string;
 	switchLabel: string;
 	switchHref: Href;
-	onSubmit: (values: LoginRequest) => Promise<void>;
+	onSubmit: (values: AuthFormValues) => Promise<void>;
 	errorMessage: (status: number | undefined) => string;
+	renderLeadingFields?: (
+		control: Control<AuthFormValues>,
+		errors: FieldErrors<AuthFormValues>,
+	) => ReactNode;
 };
 
 export default function AuthForm(props: AuthFormProps) {
@@ -30,12 +42,12 @@ export default function AuthForm(props: AuthFormProps) {
 		handleSubmit,
 		setError,
 		formState: { errors, isSubmitting },
-	} = useForm<LoginRequest>({
+	} = useForm<AuthFormValues>({
 		resolver: zodResolver(props.schema),
-		defaultValues: { email: "", password: "" },
+		defaultValues: { email: "", password: "", name: "", iconImage: null },
 	});
 
-	const onSubmit = async (values: LoginRequest) => {
+	const onSubmit = async (values: AuthFormValues) => {
 		try {
 			await props.onSubmit(values);
 		} catch (error) {
@@ -46,6 +58,8 @@ export default function AuthForm(props: AuthFormProps) {
 
 	return (
 		<YStack gap="$2.5">
+			{props.renderLeadingFields?.(control, errors)}
+
 			<FormInputField
 				control={control}
 				name="email"

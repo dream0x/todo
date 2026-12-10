@@ -68,6 +68,20 @@ export const useAuthStore = create<AuthState>()((set) => {
 		},
 
 		logout,
+
+		updateProfile: async (input) => {
+			const { data } = await client.patch<User>("/auth/me/profile", input);
+			set({ user: data });
+		},
+
+		updateEmail: async (input) => {
+			const { data } = await client.patch<User>("/auth/me/email", input);
+			set({ user: data });
+		},
+
+		updatePassword: async (input) => {
+			await client.patch("/auth/me/password", input);
+		},
 	};
 });
 

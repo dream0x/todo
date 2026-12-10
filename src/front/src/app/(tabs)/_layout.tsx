@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { Inbox, Settings } from "lucide-react-native";
 import { useTheme } from "tamagui";
+import HeaderUser from "@/domain/auth/HeaderUser";
 import SidebarToggleButton from "@/domain/common/SidebarToggleButton";
 import { useSidebarStore } from "@/domain/common/sidebar.store";
 
@@ -14,6 +15,7 @@ export default function TabLayout() {
 				headerStyle: { backgroundColor: theme.background?.val },
 				headerShadowVisible: false,
 				headerTintColor: theme.color?.val,
+				headerRight: () => <HeaderUser />,
 				sceneStyle: { backgroundColor: theme.background?.val },
 			}}
 		>
