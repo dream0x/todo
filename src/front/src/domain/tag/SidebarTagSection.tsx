@@ -1,6 +1,5 @@
 import { Pencil, Plus } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { Platform, Pressable } from "react-native";
+import { useEffect } from "react";
 import { Button, Text, XStack, YStack } from "tamagui";
 import DeleteResource from "@/domain/common/resource/DeleteResource";
 import ResourceFormDialog from "@/domain/common/resource/ResourceFormDialog";
@@ -37,35 +36,22 @@ export default function SidebarTagSection() {
 }
 
 function TagItem(props: { tag: Tag; deleteTag: (id: string) => void }) {
-	const [isHovered, setIsHovered] = useState(false);
-	// タッチ端末にはホバーがないため、常に表示する
-	const showActions = Platform.OS !== "web" || isHovered;
-
 	return (
-		<Pressable
-			onHoverIn={() => setIsHovered(true)}
-			onHoverOut={() => setIsHovered(false)}
-		>
-			<XStack alignItems="center" justifyContent="space-between">
-				<XStack gap="$2" alignItems="center" flex={1}>
-					<Text color="$color11">#</Text>
-					<Text fontSize="$5" numberOfLines={1}>
-						{props.tag.name}
-					</Text>
-				</XStack>
-
-				{/* ダイアログを開いたままホバーが外れてもトリガーが消えないよう、非表示は opacity で行う */}
-				<XStack gap="$1" opacity={showActions ? 1 : 0}>
-					<ResourceFormDialog
-						triggerContents={<Button icon={<Pencil size={16} />} />}
-						contents={<TagForm type="update" tag={props.tag} />}
-					/>
-					<DeleteResource
-						resource={props.tag}
-						deleteResource={props.deleteTag}
-					/>
-				</XStack>
+		<XStack alignItems="center" justifyContent="space-between">
+			<XStack gap="$2" alignItems="center" flex={1}>
+				<Text color="$color11">#</Text>
+				<Text fontSize="$5" numberOfLines={1}>
+					{props.tag.name}
+				</Text>
 			</XStack>
-		</Pressable>
+
+			<XStack gap="$1">
+				<ResourceFormDialog
+					triggerContents={<Button icon={<Pencil size={16} />} />}
+					contents={<TagForm type="update" tag={props.tag} />}
+				/>
+				<DeleteResource resource={props.tag} deleteResource={props.deleteTag} />
+			</XStack>
+		</XStack>
 	);
 }
